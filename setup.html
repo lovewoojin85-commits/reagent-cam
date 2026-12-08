@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시약카메라 설정 QR</title>
+<style>
+body{margin:0;font:16px/1.55 -apple-system,"Malgun Gothic","Noto Sans KR",sans-serif;background:#1f3d2b;color:#18201b;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}
+.c{background:#fff;border-radius:18px;padding:24px;width:min(520px,100%);display:grid;gap:12px}
+h1{margin:0;font-size:24px}label{display:grid;gap:4px;font-size:14px;color:#5b665f}
+input{min-height:46px;font-size:16px;border:1px solid #d5dbd6;border-radius:10px;padding:8px 12px}
+button{min-height:48px;border-radius:12px;border:0;font:inherit;font-weight:700;background:#1f3d2b;color:#fff;cursor:pointer}
+#qr{justify-self:center;padding:10px;background:#fff}#msg{font-size:14px;margin:0}
+small{color:#6b746e}
+</style></head><body><div class="c">
+<h1>휴대폰 연결용 설정 QR</h1>
+<small>관리자용 화면입니다. 아래 정보를 넣고 QR을 만든 뒤, 각 휴대폰 앱의 '설정 QR 찍기'로 한 번 찍으면 됩니다.</small>
+<label>NAS 저장 주소 (api.php 주소)<input id="u" placeholder="https://bioall.synology.me/cam/api.php"></label>
+<label>비밀번호 (api.php의 KEY)<input id="k" type="password"></label>
+<button id="go">연결 확인하고 QR 만들기</button>
+<p id="msg"></p><div id="qr"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+$("go").onclick=async()=>{const nas=$("u").value.trim(),key=$("k").value.trim(),m=$("msg");$("qr").innerHTML="";
+  if(!/^https:\/\//.test(nas)){m.textContent="주소는 https:// 로 시작해야 합니다.";return}
+  m.textContent="NAS에 연결해 보는 중…";
+  try{const r=await fetch(`${nas}?action=ping&key=${encodeURIComponent(key)}`,{cache:"no-store"});const j=await r.json().catch(()=>({}));
+    if(r.status===401){m.textContent="비밀번호가 api.php의 KEY와 다릅니다.";return}
+    if(!r.ok){m.textContent="NAS 응답 오류: "+(j.error||r.status);return}
+    m.textContent=`연결 성공 · 저장 폴더: ${j.folder}. 이 QR을 휴대폰 앱으로 찍으세요.`}
+  catch(e){m.textContent="연결 실패: 주소가 맞는지, api.php의 ALLOW에 이 사이트 주소("+location.origin+")가 들어 있는지 확인하세요.";return}
+  new QRCode($("qr"),{text:JSON.stringify({nas,key}),width:240,height:240,correctLevel:QRCode.CorrectLevel.M})};
+}
+</script></body></html>
