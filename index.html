@@ -92,6 +92,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const pad=n=>String(n).padStart(2,"0");
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let nas=store.get("nas")||"",pin=store.get("pin")||"";
+/* 설정 링크(#cfg=...)로 열면 자동 설정 — 링크·QR은 사내에서만 공유 */
+try{const m=location.hash.match(/cfg=([A-Za-z0-9_-]+)/);if(m){const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));if(j.nas&&j.key){nas=j.nas;pin=j.key;store.set("nas",nas);store.set("pin",pin)}}}catch(e){}
 const items=[];let seq=0,busy=false;
 
 /* ---------- NAS ---------- */
