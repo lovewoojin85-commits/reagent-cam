@@ -28,10 +28,14 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
 .shot:active .lens i{transform:scale(.9)}
 .shot b{font-size:24px}.shot small{color:#c9d3c8;font-size:15px}
 .alt{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;cursor:pointer}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats{display:grid;grid-template-columns:1fr;gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
-.stat .rv{font-style:normal;font-size:12px;color:#e0a030;font-weight:600}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px 10px}
+.fr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.fr b{font-size:20px}.fr.sub{font-size:13px;color:#e0a030;padding:4px 0 8px 14px}.fr.sub b{font-size:14px}
+.fh{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.fr[hidden]{display:none}
 .list{display:grid;gap:8px}
 .it{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
 .it img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#ddd;flex:none}
@@ -69,7 +73,12 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
   <label class="alt">앨범에서 여러 장 올리기<input type="file" id="lib" accept="image/*" multiple></label>
   <div class="stats">
     <div class="stat"><b id="sToday">0</b><span>오늘 이 폰에서 올린 사진</span></div>
-    <div class="stat"><b id="sWait">-</b><span>분석 대기 (9·12·15·18시 자동)<em id="sReview" class="rv" hidden></em></span></div>
+  </div>
+  <div class="fold">
+    <div class="fr"><span>📁 미분류</span><b id="fInbox">-</b></div>
+    <div class="fr sub" id="fRevRow" hidden><span>└ 확인필요_ 사진</span><b id="fRev">0장</b></div>
+    <div class="fr"><span>📁 1차분류</span><b id="fStage">-</b></div>
+    <p class="fh">9·12·15·18시에 미분류 → 1차분류, 24시간 뒤 → 분류 폴더</p>
   </div>
   <div class="list" id="list"></div>
   <p class="note">9·12·15·18시에 자동으로 정리돼 <b>1차분류</b> 폴더에 들어가고, 24시간 뒤 실험별 <b>분류</b> 폴더로 옮겨집니다.<br>저장 위치: \\Bioall-NAS\시약사진업로드</p>
@@ -107,7 +116,7 @@ async function api(action,params,opt){
   if(!r.ok)throw new Error(j.error||("오류 "+r.status));return j}
 async function refresh(){
   if(!nas){$("dot").className="dot";$("folder").textContent="설정이 필요합니다";return}
-  try{const j=await api("inbox");$("dot").className="dot on";$("folder").textContent=`연결됨 · ${j.folder}`;$("sWait").textContent=j.count;const rv=+j.review||0,sg=+j.staging||0,e=$("sReview"),t=[];if(rv)t.push(`확인 필요 ${rv}장`);if(sg)t.push(`1차분류 ${sg}장`);e.hidden=!t.length;e.textContent=t.length?" · "+t.join(" · "):""}
+  try{const j=await api("inbox");$("dot").className="dot on";$("folder").textContent=`연결됨 · ${j.folder}`;const rv=+j.review||0;$("fInbox").textContent=(j.count+rv)+"장";$("fRev").textContent=rv+"장";$("fRevRow").hidden=!rv;$("fStage").textContent=(j.staging==null?"-":j.staging+"장")}
   catch(e){$("dot").className="dot bad";$("folder").textContent=e.message}}
 
 /* ---------- 사진 줄이기 (라벨은 선명하게, 용량은 1~2MB) ---------- */
