@@ -71,11 +71,8 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
     <b>찰칵</b>
     <small>찍으면 바로 NAS에 저장돼요<br>라벨이 잘 보이게 가까이 찍어 주세요</small>
   </label>
-  <div class="alts">
-    <label class="alt">갤러리에서 1장<input type="file" id="lib1" accept="image/*"></label>
-    <label class="alt">여러 장 한꺼번에<input type="file" id="lib" accept="image/*" multiple></label>
-  </div>
-  <p class="altnote">여러 장은 '내 파일'·'포토'에서 고를 수 있어요(갤러리 앱은 1장씩만 열려요)</p>
+  <label class="alt">사진첩에서 올리기 (1장·여러 장)<input type="file" id="lib" accept="image/*" multiple></label>
+  <p class="altnote">창이 뜨면 <b>내 파일 → 이미지</b>를 누르세요. 사진을 길게 눌러 여러 장 고를 수 있어요.</p>
   <div class="stats">
     <div class="stat"><b id="sToday">0</b><span>오늘 이 폰에서 올린 사진</span></div>
   </div>
@@ -154,7 +151,7 @@ $("sToday").textContent=+store.get("cnt_"+today())||0;
 
 $("cam").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!nas){openSet();return}add(f);toast("올리는 중… 바로 다음 사진을 찍어도 돼요","ok")});
 const pick=e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith("image/")||/\.(jpe?g|png)$/i.test(f.name));e.target.value="";if(!nas){openSet();return}fs.reverse().forEach(add)};
-$("lib").addEventListener("change",pick);$("lib1").addEventListener("change",pick);
+$("lib").addEventListener("change",pick);
 window.addEventListener("online",pump);
 
 /* ---------- 설정 ---------- */
