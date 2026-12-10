@@ -27,6 +27,7 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
 .lens i{width:92px;height:92px;border-radius:50%;background:#fff;display:block;transition:transform .1s}
 .shot:active .lens i{transform:scale(.9)}
 .shot b{font-size:24px}.shot small{color:#c9d3c8;font-size:15px}
+.alts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.altnote{margin:6px 2px 0;font-size:12px;color:var(--mute)}
 .alt{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;cursor:pointer}
 .stats{display:grid;grid-template-columns:1fr;gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -70,7 +71,11 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
     <b>찰칵</b>
     <small>찍으면 바로 NAS에 저장돼요<br>라벨이 잘 보이게 가까이 찍어 주세요</small>
   </label>
-  <label class="alt">앨범에서 여러 장 올리기<input type="file" id="lib" accept="image/*" multiple></label>
+  <div class="alts">
+    <label class="alt">갤러리에서 1장<input type="file" id="lib1" accept="image/*"></label>
+    <label class="alt">여러 장 한꺼번에<input type="file" id="lib" accept="image/*" multiple></label>
+  </div>
+  <p class="altnote">여러 장은 '내 파일'·'포토'에서 고를 수 있어요(갤러리 앱은 1장씩만 열려요)</p>
   <div class="stats">
     <div class="stat"><b id="sToday">0</b><span>오늘 이 폰에서 올린 사진</span></div>
   </div>
@@ -148,7 +153,8 @@ function bumpToday(){const k="cnt_"+today();const n=(+store.get(k)||0)+1;store.s
 $("sToday").textContent=+store.get("cnt_"+today())||0;
 
 $("cam").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!nas){openSet();return}add(f);toast("올리는 중… 바로 다음 사진을 찍어도 돼요","ok")});
-$("lib").addEventListener("change",e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith("image/"));e.target.value="";if(!nas){openSet();return}fs.reverse().forEach(add)});
+const pick=e=>{const fs=[...e.target.files].filter(f=>f.type.startsWith("image/")||/\.(jpe?g|png)$/i.test(f.name));e.target.value="";if(!nas){openSet();return}fs.reverse().forEach(add)};
+$("lib").addEventListener("change",pick);$("lib1").addEventListener("change",pick);
 window.addEventListener("online",pump);
 
 /* ---------- 설정 ---------- */
