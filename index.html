@@ -51,17 +51,20 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
 .zoomw{justify-self:end;display:flex;flex-direction:column;align-items:center;font-size:12px;gap:4px}.zoomw input{width:110px}
 .ring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:2px solid #ffd54a;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s}
-.ed{align-items:stretch}.ed .edbox{background:#111;color:#fff;width:100%;height:100%;display:flex;flex-direction:column}
-.edhead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:8px}.edhead b{font-size:17px}
-.edhead button,.edtools button{background:#2a2f2b;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600}
-.edhead button.pri{background:#2f7d4f}
-.edstage{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;display:flex;align-items:center;justify-content:center;background:#000}
-.edstage.cropping{touch-action:none}
-.edstage canvas{display:block;max-width:none}
-.crop{position:absolute;border:2px solid #4ade80;background:rgba(74,222,128,.12);box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
-.edtools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px 10px 4px}.edtools button{padding:10px 4px;font-size:13px}
-.edtools button.on{background:#2f7d4f}
-.edhint{margin:4px 12px 12px;font-size:12px;color:#aab}
+.ed{align-items:stretch}.ed .edbox{background:#000;color:#fff;width:100%;height:100%;display:flex;flex-direction:column}
+.edhead{display:flex;align-items:baseline;gap:10px;padding:12px 16px 4px}.edhead b{font-size:17px}.edhead span{font-size:13px;color:#aab}
+.edstage{flex:1;position:relative;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center;background:#000;user-select:none;-webkit-user-select:none}
+.edstage canvas{display:block}
+.crop{position:absolute;border:1.5px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none}
+.crop::before{content:"";position:absolute;left:33.33%;right:33.33%;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.35);border-right:1px solid rgba(255,255,255,.35)}
+.crop::after{content:"";position:absolute;top:33.33%;bottom:33.33%;left:0;right:0;border-top:1px solid rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.35)}
+.crop i{position:absolute;width:26px;height:26px;border:0 solid #fff}
+.crop .tl{left:-5px;top:-5px;border-left-width:5px;border-top-width:5px}.crop .tr{right:-5px;top:-5px;border-right-width:5px;border-top-width:5px}
+.crop .bl{left:-5px;bottom:-5px;border-left-width:5px;border-bottom-width:5px}.crop .br{right:-5px;bottom:-5px;border-right-width:5px;border-bottom-width:5px}
+.edratio{display:flex;gap:6px;overflow-x:auto;padding:12px 10px 6px}.edratio button{flex:none;background:none;color:#fff;border:0;border-radius:22px;padding:9px 16px;font-size:16px;white-space:nowrap}
+.edratio button.on{background:#fff;color:#000;font-weight:700}
+.edbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 18px}.edbar button{background:none;color:#fff;border:0;font-size:28px;line-height:1;padding:10px 14px;min-width:56px}
+.edbar #edReset{font-size:14px;color:#ccd;border:1px solid #444;border-radius:18px;padding:8px 12px}.edbar #edOk{color:#4ade80;font-size:32px}.edbar button:disabled{opacity:.4}
 .it .ed1{margin-left:6px}.it .lock{font-size:11px;color:var(--mute)}
 .list{display:grid;gap:8px}
 .it{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
@@ -127,10 +130,10 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
   <div class="cambot"><div class="strip" id="camStrip"></div><button class="shut" id="camB" aria-label="찍기"></button><div class="zoomw" id="camZw" hidden><input type="range" id="camZ" min="1" max="1" step="0.1" value="1"><span id="camZt">1.0배</span></div></div>
 </div>
 <div class="sheet ed" id="edS"><div class="edbox">
-  <div class="edhead"><button id="edX">닫기</button><b>사진 편집</b><button class="pri" id="edOk">저장</button></div>
-  <div class="edstage" id="edStage"><canvas id="edC"></canvas><div class="crop" id="edBox" hidden></div></div>
-  <div class="edtools"><button id="edL">↺ 왼쪽</button><button id="edR">↻ 오른쪽</button><button id="edZ">🔍 확대</button><button id="edCrop">✂ 자르기</button><button id="edReset">원래대로</button></div>
-  <p class="edhint" id="edHint">돌리거나 자른 뒤 <b>저장</b>을 누르면 NAS의 사진이 고친 사진으로 바뀝니다. 정리 전(미분류) 사진만 고칠 수 있어요.</p>
+  <div class="edhead"><b>사진 편집</b><span>모서리를 끌어 남길 부분을 고르세요</span></div>
+  <div class="edstage" id="edStage"><canvas id="edC"></canvas><div class="crop" id="edBox"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div></div>
+  <div class="edratio" id="edRatio"><button data-r="orig">원본</button><button data-r="free">자유롭게</button><button data-r="1">1:1</button><button data-r="0.75">3:4</button><button data-r="1.3333333">4:3</button></div>
+  <div class="edbar"><button id="edX" aria-label="닫기">✕</button><button id="edL" aria-label="왼쪽으로 돌리기">↺</button><button id="edR" aria-label="오른쪽으로 돌리기">↻</button><button id="edReset">원래대로</button><button id="edOk" aria-label="저장">✓</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -235,40 +238,53 @@ $("camV").addEventListener("pointerup",async e=>{if(!C.tr)return;const r=$("camV
     await C.tr.applyConstraints({advanced:[a]});if(a.focusMode==="single-shot"&&fm.includes("continuous"))setTimeout(()=>C.tr&&C.tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{}),2500)}catch(err){}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&C.st){camClose();ovPop()}});
 
-/* ---------- 사진 편집 (정리 전 사진만) ---------- */
-const E={it:null,bmp:null,rot:0,crop:null,zoom:1,mode:false,box:null,drag:null};
+/* ---------- 사진 편집 (정리 전 사진만) — 카카오톡처럼 자르기 틀 ---------- */
+const E={it:null,bmp:null,rot:0,rk:"free",ar:null,b:[0,0,1,1],d:null};
 async function openEd(it){
   if(it.locked)return toast("이미 정리된 사진이라 편집할 수 없어요","err");
   try{E.bmp=await createImageBitmap(it.file,{imageOrientation:"from-image"})}catch(e){return toast("사진을 열 수 없어요","err")}
-  Object.assign(E,{it,rot:0,crop:null,zoom:1,mode:false,box:null});$("edS").classList.add("on");ovPush();edTools();edDraw()}
+  Object.assign(E,{it,rot:0,rk:"free",ar:null,b:[0,0,1,1],d:null});$("edS").classList.add("on");ovPush();edRatioUI();requestAnimationFrame(edDraw)}
 function rdim(){const b=E.bmp;return E.rot%2?[b.height,b.width]:[b.width,b.height]}
 function drawRot(ctx,k){const b=E.bmp;ctx.save();
   if(E.rot===1){ctx.translate(b.height*k,0);ctx.rotate(Math.PI/2)}else if(E.rot===2){ctx.translate(b.width*k,b.height*k);ctx.rotate(Math.PI)}else if(E.rot===3){ctx.translate(0,b.width*k);ctx.rotate(-Math.PI/2)}
   ctx.drawImage(b,0,0,b.width*k,b.height*k);ctx.restore()}
-function edDraw(){const st=$("edStage"),c=$("edC"),[RW,RH]=rdim();
-  const cr=(!E.mode&&E.crop)?E.crop:[0,0,1,1];const sw=cr[2]*RW,sh=cr[3]*RH;
-  const fit=Math.min((st.clientWidth-8)/sw,(st.clientHeight-8)/sh);const z=E.mode?1:E.zoom;const dw=Math.round(sw*fit*z),dh=Math.round(sh*fit*z);
+function edDraw(){if(!E.bmp)return;const st=$("edStage"),c=$("edC"),[RW,RH]=rdim();
+  const fit=Math.min((st.clientWidth-44)/RW,(st.clientHeight-44)/RH);const dw=Math.max(1,Math.round(RW*fit)),dh=Math.max(1,Math.round(RH*fit));
   const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(dw*dpr);c.height=Math.round(dh*dpr);c.style.width=dw+"px";c.style.height=dh+"px";
-  const k=c.width/sw;const t=document.createElement("canvas");t.width=Math.round(RW*k);t.height=Math.round(RH*k);drawRot(t.getContext("2d"),k);
-  c.getContext("2d").drawImage(t,cr[0]*t.width,cr[1]*t.height,cr[2]*t.width,cr[3]*t.height,0,0,c.width,c.height);
-  st.style.justifyContent=z>1?"flex-start":"center";st.style.alignItems=z>1?"flex-start":"center";
-  const bx=$("edBox");if(E.mode&&E.box){const r=c.getBoundingClientRect(),sr=st.getBoundingClientRect();bx.hidden=false;
-    bx.style.left=(r.left-sr.left+st.scrollLeft+E.box[0]*r.width)+"px";bx.style.top=(r.top-sr.top+st.scrollTop+E.box[1]*r.height)+"px";bx.style.width=E.box[2]*r.width+"px";bx.style.height=E.box[3]*r.height+"px"}else bx.hidden=true}
-function edTools(){$("edCrop").textContent=E.mode?"✓ 적용":"✂ 자르기";$("edCrop").classList.toggle("on",E.mode);$("edZ").textContent=E.zoom>1?`🔍 ${E.zoom}배`:"🔍 확대";$("edZ").classList.toggle("on",E.zoom>1);$("edStage").classList.toggle("cropping",E.mode);
-  $("edHint").innerHTML=E.mode?"사진 위를 손가락으로 끌어 <b>남길 부분</b>을 고른 뒤 <b>✓ 적용</b>을 누르세요.":"돌리거나 자른 뒤 <b>저장</b>을 누르면 NAS의 사진이 고친 사진으로 바뀝니다. 정리 전(미분류) 사진만 고칠 수 있어요."}
-$("edL").onclick=()=>{E.rot=(E.rot+3)%4;E.crop=null;E.box=null;edDraw()};
-$("edR").onclick=()=>{E.rot=(E.rot+1)%4;E.crop=null;E.box=null;edDraw()};
-$("edZ").onclick=()=>{if(E.mode)return;E.zoom=E.zoom>=3?1:E.zoom+1;edTools();edDraw()};
-$("edReset").onclick=()=>{Object.assign(E,{rot:0,crop:null,zoom:1,mode:false,box:null});edTools();edDraw()};
-$("edCrop").onclick=()=>{if(!E.mode){E.mode=true;E.box=E.crop?E.crop.slice():null;edTools();edDraw();return}
-  if(E.box&&E.box[2]>0.03&&E.box[3]>0.03)E.crop=E.box.slice();E.mode=false;E.box=null;E.zoom=1;edTools();edDraw()};
-const pt=e=>{const r=$("edC").getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
-$("edStage").addEventListener("pointerdown",e=>{if(!E.mode)return;e.preventDefault();E.drag=pt(e);E.box=[E.drag[0],E.drag[1],0,0];$("edStage").setPointerCapture(e.pointerId)});
-$("edStage").addEventListener("pointermove",e=>{if(!E.mode||!E.drag)return;const p=pt(e),a=E.drag;E.box=[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.abs(p[0]-a[0]),Math.abs(p[1]-a[1])];edDraw()});
-$("edStage").addEventListener("pointerup",()=>{E.drag=null});
+  drawRot(c.getContext("2d"),c.width/RW);edBoxPos()}
+function edBoxPos(){const c=$("edC"),st=$("edStage"),r=c.getBoundingClientRect(),sr=st.getBoundingClientRect(),bx=$("edBox"),b=E.b;
+  bx.style.left=(r.left-sr.left+b[0]*r.width)+"px";bx.style.top=(r.top-sr.top+b[1]*r.height)+"px";bx.style.width=b[2]*r.width+"px";bx.style.height=b[3]*r.height+"px"}
+function edRatioUI(){document.querySelectorAll("#edRatio button").forEach(x=>x.classList.toggle("on",x.dataset.r===E.rk))}
+function setRatio(k){E.rk=k;const[RW,RH]=rdim();E.ar=k==="free"?null:(k==="orig"?RW/RH:+k);
+  if(E.ar==null)E.b=[0,0,1,1];else{let w=RW,h=RW/E.ar;if(h>RH){h=RH;w=RH*E.ar}E.b=[(1-w/RW)/2,(1-h/RH)/2,w/RW,h/RH]}
+  edRatioUI();edBoxPos()}
+document.querySelectorAll("#edRatio button").forEach(x=>x.onclick=()=>setRatio(x.dataset.r));
+$("edL").onclick=()=>{E.rot=(E.rot+3)%4;edDraw();setRatio(E.rk)};
+$("edR").onclick=()=>{E.rot=(E.rot+1)%4;edDraw();setRatio(E.rk)};
+$("edReset").onclick=()=>{E.rot=0;edDraw();setRatio("free")};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+$("edStage").addEventListener("pointerdown",e=>{if(!E.bmp)return;const r=$("edC").getBoundingClientRect(),W=r.width,H=r.height,px=e.clientX-r.left,py=e.clientY-r.top;
+  const B=[E.b[0]*W,E.b[1]*H,E.b[2]*W,E.b[3]*H],R=B[0]+B[2],Bt=B[1]+B[3];
+  const cs={tl:[B[0],B[1]],tr:[R,B[1]],bl:[B[0],Bt],br:[R,Bt]};let m=null,best=44;
+  for(const k in cs){const d=Math.hypot(px-cs[k][0],py-cs[k][1]);if(d<best){best=d;m=k}}
+  const inY=py>B[1]-20&&py<Bt+20,inX=px>B[0]-20&&px<R+20;
+  if(!m&&E.ar==null){if(inY&&Math.abs(px-B[0])<24)m="l";else if(inY&&Math.abs(px-R)<24)m="r";else if(inX&&Math.abs(py-B[1])<24)m="t";else if(inX&&Math.abs(py-Bt)<24)m="b"}
+  if(!m&&px>B[0]&&px<R&&py>B[1]&&py<Bt)m="m";
+  if(!m)return;e.preventDefault();E.d={m,x0:px,y0:py,B,W,H};$("edStage").setPointerCapture(e.pointerId)});
+$("edStage").addEventListener("pointermove",e=>{const d=E.d;if(!d)return;e.preventDefault();const r=$("edC").getBoundingClientRect(),W=d.W,H=d.H;
+  const px=clamp(e.clientX-r.left,0,W),py=clamp(e.clientY-r.top,0,H),B=d.B,MIN=40;let[x,y,w,h]=B;const R=B[0]+B[2],Bt=B[1]+B[3];
+  if(d.m==="m"){x=clamp(B[0]+(e.clientX-r.left-d.x0),0,W-w);y=clamp(B[1]+(e.clientY-r.top-d.y0),0,H-h)}
+  else if(d.m.length===2){const L=d.m[1]==="l",T=d.m[0]==="t",ax=L?R:B[0],ay=T?Bt:B[1];
+    const mw=L?ax:W-ax,mh=T?ay:H-ay;w=clamp(L?ax-px:px-ax,MIN,mw);h=clamp(T?ay-py:py-ay,MIN,mh);
+    if(E.ar){if(w/h>E.ar)w=h*E.ar;else h=w/E.ar;if(w>mw){w=mw;h=w/E.ar}if(h>mh){h=mh;w=h*E.ar}}
+    x=L?ax-w:ax;y=T?ay-h:ay}
+  else if(d.m==="l"){x=clamp(px,0,R-MIN);w=R-x}else if(d.m==="r"){w=clamp(px-B[0],MIN,W-B[0])}
+  else if(d.m==="t"){y=clamp(py,0,Bt-MIN);h=Bt-y}else if(d.m==="b"){h=clamp(py-B[1],MIN,H-B[1])}
+  E.b=[x/W,y/H,w/W,h/H];edBoxPos()});
+const edUp=()=>{E.d=null};$("edStage").addEventListener("pointerup",edUp);$("edStage").addEventListener("pointercancel",edUp);
 $("edX").onclick=()=>{$("edS").classList.remove("on");E.bmp=null;ovPop()};
 window.addEventListener("resize",()=>{if($("edS").classList.contains("on"))edDraw()});
-$("edOk").onclick=async()=>{const it=E.it;if(!it)return;if(E.mode)$("edCrop").onclick();
+$("edOk").onclick=async()=>{const it=E.it;if(!it)return;const full=E.b[0]<0.002&&E.b[1]<0.002&&E.b[2]>0.996&&E.b[3]>0.996;E.crop=full?null:E.b.slice();
   if(!E.rot&&!E.crop){$("edS").classList.remove("on");ovPop();return toast("바뀐 게 없어 그대로 두었어요","ok")}
   const[RW,RH]=rdim(),cr=E.crop||[0,0,1,1];const k=Math.min(1,2600/Math.max(cr[2]*RW,cr[3]*RH));
   const t=document.createElement("canvas");t.width=Math.round(RW*k);t.height=Math.round(RH*k);drawRot(t.getContext("2d"),k);
