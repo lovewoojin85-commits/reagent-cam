@@ -199,12 +199,15 @@ window.addEventListener("online",pump);
 
 /* ---------- 앱 안 카메라 (연속 촬영) ---------- */
 const C={st:null,tr:null,ic:null,n:0,busy:false,torch:false};
+function ovPush(){if(!(history.state&&history.state.ov))history.pushState({ov:1},"")}
+function ovPop(){if(history.state&&history.state.ov)history.back()}
+window.addEventListener("popstate",()=>{if($("edS").classList.contains("on")){$("edS").classList.remove("on");E.bmp=null}else if($("camS").classList.contains("on"))camClose()});
 async function camOpen(){
   if(!nas){openSet();return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast("이 휴대폰에서는 앱 카메라를 쓸 수 없어요. '기본 카메라로 1장 찍기'를 써 주세요","err");
   try{C.st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:4032},height:{ideal:3024}}})}
   catch(e){return toast("카메라를 켤 수 없어요(권한 확인). '기본 카메라로 1장 찍기'를 써 주세요","err")}
-  C.tr=C.st.getVideoTracks()[0];$("camV").srcObject=C.st;$("camS").classList.add("on");C.n=0;$("camCnt").textContent="0장";$("camStrip").innerHTML="";
+  C.tr=C.st.getVideoTracks()[0];$("camV").srcObject=C.st;$("camS").classList.add("on");ovPush();C.n=0;$("camCnt").textContent="0장";$("camStrip").innerHTML="";
   try{C.ic=("ImageCapture" in window)?new ImageCapture(C.tr):null}catch(e){C.ic=null}
   const cap=(C.tr.getCapabilities&&C.tr.getCapabilities())||{};
   try{if((cap.focusMode||[]).includes("continuous"))await C.tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
@@ -221,7 +224,7 @@ async function camShot(){if(!C.tr||C.busy)return;C.busy=true;$("camB").disabled=
   const it=add(blob);C.n++;$("camCnt").textContent=C.n+"장";
   const im=document.createElement("img");im.src=it.url;im.dataset.id=it.id;const st=$("camStrip");st.prepend(im);while(st.children.length>4)st.lastChild.remove()}
 function camMark(){document.querySelectorAll("#camStrip img").forEach(im=>{const it=items.find(x=>x.id===im.dataset.id);if(it)im.className=it.st==="ok"?"ok":it.st==="ng"?"ng":""})}
-$("shot").onclick=camOpen;$("camX").onclick=camClose;$("camB").onclick=camShot;
+$("shot").onclick=camOpen;$("camX").onclick=()=>{camClose();ovPop()};$("camB").onclick=camShot;
 $("camZ").oninput=async e=>{$("camZt").textContent=(+e.target.value).toFixed(1)+"배";try{await C.tr.applyConstraints({advanced:[{zoom:+e.target.value}]})}catch(x){}};
 $("camT").onclick=async()=>{C.torch=!C.torch;try{await C.tr.applyConstraints({advanced:[{torch:C.torch}]});$("camT").classList.toggle("on",C.torch)}catch(e){C.torch=false}};
 $("camV").addEventListener("pointerup",async e=>{if(!C.tr)return;const r=$("camV").getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
@@ -230,14 +233,14 @@ $("camV").addEventListener("pointerup",async e=>{if(!C.tr)return;const r=$("camV
   try{const a={};if(cap.pointsOfInterest!==undefined||"pointsOfInterest" in (C.tr.getSettings()||{}))a.pointsOfInterest=[{x,y}];
     if(fm.includes("single-shot"))a.focusMode="single-shot";else if(fm.includes("continuous"))a.focusMode="continuous";
     await C.tr.applyConstraints({advanced:[a]});if(a.focusMode==="single-shot"&&fm.includes("continuous"))setTimeout(()=>C.tr&&C.tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{}),2500)}catch(err){}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&C.st)camClose()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&C.st){camClose();ovPop()}});
 
 /* ---------- 사진 편집 (정리 전 사진만) ---------- */
 const E={it:null,bmp:null,rot:0,crop:null,zoom:1,mode:false,box:null,drag:null};
 async function openEd(it){
   if(it.locked)return toast("이미 정리된 사진이라 편집할 수 없어요","err");
   try{E.bmp=await createImageBitmap(it.file,{imageOrientation:"from-image"})}catch(e){return toast("사진을 열 수 없어요","err")}
-  Object.assign(E,{it,rot:0,crop:null,zoom:1,mode:false,box:null});$("edS").classList.add("on");edTools();edDraw()}
+  Object.assign(E,{it,rot:0,crop:null,zoom:1,mode:false,box:null});$("edS").classList.add("on");ovPush();edTools();edDraw()}
 function rdim(){const b=E.bmp;return E.rot%2?[b.height,b.width]:[b.width,b.height]}
 function drawRot(ctx,k){const b=E.bmp;ctx.save();
   if(E.rot===1){ctx.translate(b.height*k,0);ctx.rotate(Math.PI/2)}else if(E.rot===2){ctx.translate(b.width*k,b.height*k);ctx.rotate(Math.PI)}else if(E.rot===3){ctx.translate(0,b.width*k);ctx.rotate(-Math.PI/2)}
@@ -263,10 +266,10 @@ const pt=e=>{const r=$("edC").getBoundingClientRect();return[Math.min(1,Math.max
 $("edStage").addEventListener("pointerdown",e=>{if(!E.mode)return;e.preventDefault();E.drag=pt(e);E.box=[E.drag[0],E.drag[1],0,0];$("edStage").setPointerCapture(e.pointerId)});
 $("edStage").addEventListener("pointermove",e=>{if(!E.mode||!E.drag)return;const p=pt(e),a=E.drag;E.box=[Math.min(a[0],p[0]),Math.min(a[1],p[1]),Math.abs(p[0]-a[0]),Math.abs(p[1]-a[1])];edDraw()});
 $("edStage").addEventListener("pointerup",()=>{E.drag=null});
-$("edX").onclick=()=>{$("edS").classList.remove("on");E.bmp=null};
+$("edX").onclick=()=>{$("edS").classList.remove("on");E.bmp=null;ovPop()};
 window.addEventListener("resize",()=>{if($("edS").classList.contains("on"))edDraw()});
 $("edOk").onclick=async()=>{const it=E.it;if(!it)return;if(E.mode)$("edCrop").onclick();
-  if(!E.rot&&!E.crop){$("edS").classList.remove("on");return toast("바뀐 게 없어 그대로 두었어요","ok")}
+  if(!E.rot&&!E.crop){$("edS").classList.remove("on");ovPop();return toast("바뀐 게 없어 그대로 두었어요","ok")}
   const[RW,RH]=rdim(),cr=E.crop||[0,0,1,1];const k=Math.min(1,2600/Math.max(cr[2]*RW,cr[3]*RH));
   const t=document.createElement("canvas");t.width=Math.round(RW*k);t.height=Math.round(RH*k);drawRot(t.getContext("2d"),k);
   const o=document.createElement("canvas");o.width=Math.max(1,Math.round(cr[2]*t.width));o.height=Math.max(1,Math.round(cr[3]*t.height));
@@ -276,7 +279,7 @@ $("edOk").onclick=async()=>{const it=E.it;if(!it)return;if(E.mode)$("edCrop").on
   try{const q=new URLSearchParams({action:"replace",key:pin,name:it.name});const r=await fetch(`${nas}?${q}`,{method:"POST",body:blob,headers:{"Content-Type":"image/jpeg"},cache:"no-store"});
     if(r.status===404){it.locked=true;draw();throw new Error("이미 정리된 사진이라 편집할 수 없어요")}
     if(!r.ok)throw new Error("저장하지 못했어요 (오류 "+r.status+")");
-    URL.revokeObjectURL(it.url);it.file=blob;it.url=URL.createObjectURL(blob);it.edited=true;draw();$("edS").classList.remove("on");E.bmp=null;toast("고친 사진으로 바꿨어요","ok")}
+    URL.revokeObjectURL(it.url);it.file=blob;it.url=URL.createObjectURL(blob);it.edited=true;draw();$("edS").classList.remove("on");E.bmp=null;ovPop();toast("고친 사진으로 바꿨어요","ok")}
   catch(e){toast(e.message.includes("fetch")?"NAS에 연결할 수 없어요":e.message,"err")}
   finally{$("edOk").disabled=false}};
 
