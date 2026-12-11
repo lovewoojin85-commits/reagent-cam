@@ -56,7 +56,7 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
 .ed{align-items:stretch}.ed .edbox{background:#000;color:#fff;width:100%;height:100%;display:flex;flex-direction:column}
 .edhead{display:flex;align-items:baseline;gap:10px;padding:12px 16px 4px}.edhead b{font-size:17px}.edhead span{font-size:13px;color:#aab}
 .edstage{flex:1;position:relative;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center;background:#000;user-select:none;-webkit-user-select:none}
-.edstage canvas{display:block}
+.edstage canvas{display:block}.edstage canvas.edov{position:absolute;left:0;top:0;pointer-events:none}
 :root{color-scheme:light dark}
 input:not([type=file]),textarea,select{background:#fff;color:#16201a}
 @media (prefers-color-scheme:dark){body{background:var(--bg);color:var(--ink)}}
@@ -73,7 +73,7 @@ input:not([type=file]),textarea,select{background:#fff;color:#16201a}
 .edmain svg{width:34px;height:34px}.edmain button:disabled{opacity:.35}
 .edstage canvas.zm{transition:none}
 .edratio{display:flex;gap:6px;overflow-x:auto;padding:12px 10px 6px}.edratio button{flex:none;background:none;color:#fff;border:0;border-radius:22px;padding:9px 16px;font-size:16px;white-space:nowrap}
-.edratio button.on{background:#fff;color:#000;font-weight:700}
+.edratio button.on{background:#2f7d4f;color:#fff;font-weight:700}
 .edbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 18px}.edbar button{background:none;color:#fff;border:0;font-size:28px;line-height:1;padding:10px 14px;min-width:56px}
 .edbar #edReset{font-size:14px;color:#ccd;border:1px solid #444;border-radius:18px;padding:8px 12px}.edbar #edOk{color:#4ade80;font-size:32px}.edbar button:disabled{opacity:.4}
 .it .ed1{margin-left:6px}.it .lock{font-size:11px;color:var(--mute)}
@@ -143,7 +143,7 @@ input:not([type=file]),textarea,select{background:#fff;color:#16201a}
 <div class="sheet ed" id="edS"><div class="edbox">
   <div class="edhead"><button class="ic" id="edX" aria-label="닫기">←</button><b id="edTitle">사진 편집</b><button class="save" id="edOk">저장</button></div>
   <div class="edsub" id="edSub">두 손가락으로 벌리거나 두 번 톡 치면 확대돼요</div>
-  <div class="edstage" id="edStage"><canvas id="edC"></canvas><div class="crop" id="edBox" hidden><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div></div>
+  <div class="edstage" id="edStage"><canvas id="edC"></canvas><canvas id="edO" class="edov" hidden></canvas><div class="crop" id="edBox" hidden></div></div>
   <div class="edmain" id="edMain">
     <button id="edCropBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>자르기·회전</button>
     <button id="edUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>원래대로</button>
@@ -267,7 +267,7 @@ function rdim(){const b=E.bmp;return E.rot%2?[b.height,b.width]:[b.width,b.heigh
 function drawRot(ctx,k){const b=E.bmp;ctx.save();
   if(E.rot===1){ctx.translate(b.height*k,0);ctx.rotate(Math.PI/2)}else if(E.rot===2){ctx.translate(b.width*k,b.height*k);ctx.rotate(Math.PI)}else if(E.rot===3){ctx.translate(0,b.width*k);ctx.rotate(-Math.PI/2)}
   ctx.drawImage(b,0,0,b.width*k,b.height*k);ctx.restore()}
-function edUI(){const m=E.mode;$("edMain").hidden=m;$("edCropUI").hidden=!m;$("edBox").hidden=!m;$("edOk").hidden=m;$("edX").hidden=m;
+function edUI(){const m=E.mode;$("edMain").hidden=m;$("edCropUI").hidden=!m;$("edO").hidden=!m;$("edOk").hidden=m;$("edX").hidden=m;
   $("edTitle").textContent=m?"자르기·회전":"사진 편집";$("edSub").textContent=m?"모서리를 끌어 남길 부분을 고르세요":"두 손가락으로 벌리거나 두 번 톡 치면 확대돼요";
   $("edUndo").disabled=!E.rot&&!E.crop;edRatioUI()}
 function zoomReset(){E.z=1;E.tx=0;E.ty=0;zApply()}
@@ -278,8 +278,16 @@ function edDraw(){if(!E.bmp)return;const st=$("edStage"),c=$("edC"),[RW,RH]=rdim
   const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(dw*dpr);c.height=Math.round(dh*dpr);c.style.width=dw+"px";c.style.height=dh+"px";
   const k=c.width/sw;const t=document.createElement("canvas");t.width=Math.round(RW*k);t.height=Math.round(RH*k);drawRot(t.getContext("2d"),k);
   c.getContext("2d").drawImage(t,cr[0]*t.width,cr[1]*t.height,cr[2]*t.width,cr[3]*t.height,0,0,c.width,c.height);zApply();if(E.mode)edBoxPos()}
-function edBoxPos(){const c=$("edC"),st=$("edStage"),r=c.getBoundingClientRect(),sr=st.getBoundingClientRect(),bx=$("edBox"),b=E.b;
-  bx.style.left=(r.left-sr.left+b[0]*r.width)+"px";bx.style.top=(r.top-sr.top+b[1]*r.height)+"px";bx.style.width=b[2]*r.width+"px";bx.style.height=b[3]*r.height+"px"}
+function edBoxPos(){const c=$("edC"),st=$("edStage"),o=$("edO"),r=c.getBoundingClientRect(),sr=st.getBoundingClientRect(),b=E.b;
+  const dpr=Math.min(3,window.devicePixelRatio||1),SW=st.clientWidth,SH=st.clientHeight;if(o.width!==Math.round(SW*dpr)||o.height!==Math.round(SH*dpr)){o.width=Math.round(SW*dpr);o.height=Math.round(SH*dpr);o.style.width=SW+"px";o.style.height=SH+"px"}
+  const g=o.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,SW,SH);
+  const x=r.left-sr.left+b[0]*r.width,y=r.top-sr.top+b[1]*r.height,w=b[2]*r.width,h=b[3]*r.height;
+  g.fillStyle="rgba(0,0,0,0.6)";g.fillRect(0,0,SW,SH);g.clearRect(x,y,w,h);
+  g.strokeStyle="rgba(255,255,255,0.55)";g.lineWidth=1;g.beginPath();for(let i=1;i<3;i++){g.moveTo(x+w*i/3,y);g.lineTo(x+w*i/3,y+h);g.moveTo(x,y+h*i/3);g.lineTo(x+w,y+h*i/3)}g.stroke();
+  g.strokeStyle="rgba(0,0,0,0.5)";g.lineWidth=1;g.strokeRect(x-1.5,y-1.5,w+3,h+3);
+  g.strokeStyle="#ffffff";g.lineWidth=2;g.strokeRect(x,y,w,h);
+  const L=Math.min(24,w/2,h/2),T=4;g.fillStyle="#ffffff";
+  [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,dx,dy])=>{g.fillRect(dx>0?cx-2:cx-L+2,dy>0?cy-2:cy-T+2,L,T);g.fillRect(dx>0?cx-2:cx-T+2,dy>0?cy-2:cy-L+2,T,L)})}
 function edRatioUI(){document.querySelectorAll("#edRatio button").forEach(x=>x.classList.toggle("on",x.dataset.r===E.rk))}
 function setRatio(k){E.rk=k;const[RW,RH]=rdim();E.ar=k==="free"?null:(k==="orig"?RW/RH:+k);
   if(E.ar==null)E.b=[0,0,1,1];else{let w=RW,h=RW/E.ar;if(h>RH){h=RH;w=RH*E.ar}E.b=[(1-w/RW)/2,(1-h/RH)/2,w/RW,h/RH]}
