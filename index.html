@@ -36,7 +36,8 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
 .fr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
 .fr b{font-size:20px}.fr.sub{font-size:13px;color:#e0a030;padding:4px 0 8px 14px}.fr.sub b{font-size:14px}
 .fh{margin:8px 0 0;font-size:12px;color:var(--mute)}
-.fr[hidden]{display:none}
+.fr[hidden]{display:none!important}
+[hidden]{display:none!important}
 .cam{position:fixed;inset:0;background:#000;z-index:8;display:none;flex-direction:column;color:#fff}.cam.on{display:flex}
 .cam video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000;touch-action:none}
 .camtop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px;gap:8px;z-index:2;background:linear-gradient(#000a,#0000)}
@@ -61,6 +62,12 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
 .crop i{position:absolute;width:26px;height:26px;border:0 solid #fff}
 .crop .tl{left:-5px;top:-5px;border-left-width:5px;border-top-width:5px}.crop .tr{right:-5px;top:-5px;border-right-width:5px;border-top-width:5px}
 .crop .bl{left:-5px;bottom:-5px;border-left-width:5px;border-bottom-width:5px}.crop .br{right:-5px;bottom:-5px;border-right-width:5px;border-bottom-width:5px}
+.edhead .ic{background:none;border:0;color:#fff;font-size:26px;padding:4px 10px;line-height:1}.edhead .save{margin-left:auto;background:none;border:0;color:#fff;font-size:19px;font-weight:800;padding:6px 8px}.edhead .save:disabled{opacity:.4}
+.edhead{align-items:center}.edhead b{flex:none}
+.edsub{font-size:12px;color:#99a;text-align:center;padding:0 12px 6px}
+.edmain{display:flex;justify-content:center;gap:28px;padding:12px 10px 20px}.edmain button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;padding:6px 10px}
+.edmain svg{width:34px;height:34px}.edmain button:disabled{opacity:.35}
+.edstage canvas.zm{transition:none}
 .edratio{display:flex;gap:6px;overflow-x:auto;padding:12px 10px 6px}.edratio button{flex:none;background:none;color:#fff;border:0;border-radius:22px;padding:9px 16px;font-size:16px;white-space:nowrap}
 .edratio button.on{background:#fff;color:#000;font-weight:700}
 .edbar{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 18px}.edbar button{background:none;color:#fff;border:0;font-size:28px;line-height:1;padding:10px 14px;min-width:56px}
@@ -130,10 +137,17 @@ main{padding:18px 18px calc(24px + env(safe-area-inset-bottom));max-width:560px;
   <div class="cambot"><div class="strip" id="camStrip"></div><button class="shut" id="camB" aria-label="찍기"></button><div class="zoomw" id="camZw" hidden><input type="range" id="camZ" min="1" max="1" step="0.1" value="1"><span id="camZt">1.0배</span></div></div>
 </div>
 <div class="sheet ed" id="edS"><div class="edbox">
-  <div class="edhead"><b>사진 편집</b><span>모서리를 끌어 남길 부분을 고르세요</span></div>
-  <div class="edstage" id="edStage"><canvas id="edC"></canvas><div class="crop" id="edBox"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div></div>
-  <div class="edratio" id="edRatio"><button data-r="orig">원본</button><button data-r="free">자유롭게</button><button data-r="1">1:1</button><button data-r="0.75">3:4</button><button data-r="1.3333333">4:3</button></div>
-  <div class="edbar"><button id="edX" aria-label="닫기">✕</button><button id="edL" aria-label="왼쪽으로 돌리기">↺</button><button id="edR" aria-label="오른쪽으로 돌리기">↻</button><button id="edReset">원래대로</button><button id="edOk" aria-label="저장">✓</button></div>
+  <div class="edhead"><button class="ic" id="edX" aria-label="닫기">←</button><b id="edTitle">사진 편집</b><button class="save" id="edOk">저장</button></div>
+  <div class="edsub" id="edSub">두 손가락으로 벌리거나 두 번 톡 치면 확대돼요</div>
+  <div class="edstage" id="edStage"><canvas id="edC"></canvas><div class="crop" id="edBox" hidden><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div></div>
+  <div class="edmain" id="edMain">
+    <button id="edCropBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>자르기·회전</button>
+    <button id="edUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>원래대로</button>
+  </div>
+  <div id="edCropUI" hidden>
+    <div class="edratio" id="edRatio"><button data-r="orig">원본</button><button data-r="free">자유롭게</button><button data-r="1">1:1</button><button data-r="0.75">3:4</button><button data-r="1.3333333">4:3</button></div>
+    <div class="edbar"><button id="edCx" aria-label="취소">✕</button><button id="edL" aria-label="왼쪽으로 돌리기">↺</button><button id="edR" aria-label="오른쪽으로 돌리기">↻</button><button id="edReset">원래대로</button><button id="edOkC" aria-label="적용">✓</button></div>
+  </div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -202,9 +216,9 @@ window.addEventListener("online",pump);
 
 /* ---------- 앱 안 카메라 (연속 촬영) ---------- */
 const C={st:null,tr:null,ic:null,n:0,busy:false,torch:false};
-function ovPush(){if(!(history.state&&history.state.ov))history.pushState({ov:1},"")}
+function ovPush(n=1){if(((history.state&&history.state.ov)||0)<n)history.pushState({ov:n},"")}
 function ovPop(){if(history.state&&history.state.ov)history.back()}
-window.addEventListener("popstate",()=>{if($("edS").classList.contains("on")){$("edS").classList.remove("on");E.bmp=null}else if($("camS").classList.contains("on"))camClose()});
+window.addEventListener("popstate",()=>{const lv=(history.state&&history.state.ov)||0;if(lv<2&&E.mode)cropDone(false);if(lv<1){if($("edS").classList.contains("on")){$("edS").classList.remove("on");E.bmp=null}else if($("camS").classList.contains("on"))camClose()}});
 async function camOpen(){
   if(!nas){openSet();return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast("이 휴대폰에서는 앱 카메라를 쓸 수 없어요. '기본 카메라로 1장 찍기'를 써 주세요","err");
@@ -238,40 +252,71 @@ $("camV").addEventListener("pointerup",async e=>{if(!C.tr)return;const r=$("camV
     await C.tr.applyConstraints({advanced:[a]});if(a.focusMode==="single-shot"&&fm.includes("continuous"))setTimeout(()=>C.tr&&C.tr.applyConstraints({advanced:[{focusMode:"continuous"}]}).catch(()=>{}),2500)}catch(err){}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&C.st){camClose();ovPop()}});
 
-/* ---------- 사진 편집 (정리 전 사진만) — 카카오톡처럼 자르기 틀 ---------- */
-const E={it:null,bmp:null,rot:0,rk:"free",ar:null,b:[0,0,1,1],d:null};
+/* ---------- 사진 편집 (정리 전 사진만) — 카카오톡처럼: 보기 화면 + 자르기·회전 화면 ---------- */
+const E={it:null,bmp:null,rot:0,crop:null,mode:false,rk:"free",ar:null,b:[0,0,1,1],d:null,bak:null,z:1,tx:0,ty:0,pts:new Map(),g:null,tap:0};
 async function openEd(it){
   if(it.locked)return toast("이미 정리된 사진이라 편집할 수 없어요","err");
   try{E.bmp=await createImageBitmap(it.file,{imageOrientation:"from-image"})}catch(e){return toast("사진을 열 수 없어요","err")}
-  Object.assign(E,{it,rot:0,rk:"free",ar:null,b:[0,0,1,1],d:null});$("edS").classList.add("on");ovPush();edRatioUI();requestAnimationFrame(edDraw)}
+  Object.assign(E,{it,rot:0,crop:null,mode:false,rk:"free",ar:null,b:[0,0,1,1],d:null,bak:null});E.pts.clear();
+  $("edS").classList.add("on");ovPush(1);edUI();requestAnimationFrame(edDraw)}
 function rdim(){const b=E.bmp;return E.rot%2?[b.height,b.width]:[b.width,b.height]}
 function drawRot(ctx,k){const b=E.bmp;ctx.save();
   if(E.rot===1){ctx.translate(b.height*k,0);ctx.rotate(Math.PI/2)}else if(E.rot===2){ctx.translate(b.width*k,b.height*k);ctx.rotate(Math.PI)}else if(E.rot===3){ctx.translate(0,b.width*k);ctx.rotate(-Math.PI/2)}
   ctx.drawImage(b,0,0,b.width*k,b.height*k);ctx.restore()}
+function edUI(){const m=E.mode;$("edMain").hidden=m;$("edCropUI").hidden=!m;$("edBox").hidden=!m;$("edOk").hidden=m;$("edX").hidden=m;
+  $("edTitle").textContent=m?"자르기·회전":"사진 편집";$("edSub").textContent=m?"모서리를 끌어 남길 부분을 고르세요":"두 손가락으로 벌리거나 두 번 톡 치면 확대돼요";
+  $("edUndo").disabled=!E.rot&&!E.crop;edRatioUI()}
+function zoomReset(){E.z=1;E.tx=0;E.ty=0;zApply()}
+function zApply(){$("edC").style.transform=(E.mode||E.z===1)?"":`translate(${E.tx}px,${E.ty}px) scale(${E.z})`}
 function edDraw(){if(!E.bmp)return;const st=$("edStage"),c=$("edC"),[RW,RH]=rdim();
-  const fit=Math.min((st.clientWidth-44)/RW,(st.clientHeight-44)/RH);const dw=Math.max(1,Math.round(RW*fit)),dh=Math.max(1,Math.round(RH*fit));
+  const cr=E.mode?[0,0,1,1]:(E.crop||[0,0,1,1]);const sw=cr[2]*RW,sh=cr[3]*RH,pad=E.mode?44:8;
+  const fit=Math.min((st.clientWidth-pad)/sw,(st.clientHeight-pad)/sh);const dw=Math.max(1,Math.round(sw*fit)),dh=Math.max(1,Math.round(sh*fit));
   const dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(dw*dpr);c.height=Math.round(dh*dpr);c.style.width=dw+"px";c.style.height=dh+"px";
-  drawRot(c.getContext("2d"),c.width/RW);edBoxPos()}
+  const k=c.width/sw;const t=document.createElement("canvas");t.width=Math.round(RW*k);t.height=Math.round(RH*k);drawRot(t.getContext("2d"),k);
+  c.getContext("2d").drawImage(t,cr[0]*t.width,cr[1]*t.height,cr[2]*t.width,cr[3]*t.height,0,0,c.width,c.height);zApply();if(E.mode)edBoxPos()}
 function edBoxPos(){const c=$("edC"),st=$("edStage"),r=c.getBoundingClientRect(),sr=st.getBoundingClientRect(),bx=$("edBox"),b=E.b;
   bx.style.left=(r.left-sr.left+b[0]*r.width)+"px";bx.style.top=(r.top-sr.top+b[1]*r.height)+"px";bx.style.width=b[2]*r.width+"px";bx.style.height=b[3]*r.height+"px"}
 function edRatioUI(){document.querySelectorAll("#edRatio button").forEach(x=>x.classList.toggle("on",x.dataset.r===E.rk))}
 function setRatio(k){E.rk=k;const[RW,RH]=rdim();E.ar=k==="free"?null:(k==="orig"?RW/RH:+k);
   if(E.ar==null)E.b=[0,0,1,1];else{let w=RW,h=RW/E.ar;if(h>RH){h=RH;w=RH*E.ar}E.b=[(1-w/RW)/2,(1-h/RH)/2,w/RW,h/RH]}
   edRatioUI();edBoxPos()}
+/* 자르기·회전 화면 열기/닫기 */
+$("edCropBtn").onclick=()=>{E.bak={rot:E.rot,crop:E.crop,rk:E.rk};E.mode=true;E.b=E.crop?E.crop.slice():[0,0,1,1];if(!E.crop){E.rk="free";E.ar=null}
+  E.z=1;E.tx=E.ty=0;ovPush(2);edUI();edDraw()};
+function cropDone(apply){if(!E.mode)return;if(apply){const full=E.b[0]<0.002&&E.b[1]<0.002&&E.b[2]>0.996&&E.b[3]>0.996;E.crop=full?null:E.b.slice()}
+  else if(E.bak){E.rot=E.bak.rot;E.crop=E.bak.crop;E.rk=E.bak.rk;E.ar=null}
+  E.mode=false;E.d=null;edUI();edDraw()}
+$("edOkC").onclick=()=>{cropDone(true);ovPop()};
+$("edCx").onclick=()=>{cropDone(false);ovPop()};
+$("edUndo").onclick=()=>{E.rot=0;E.crop=null;E.rk="free";E.ar=null;zoomReset();edUI();edDraw()};
 document.querySelectorAll("#edRatio button").forEach(x=>x.onclick=()=>setRatio(x.dataset.r));
 $("edL").onclick=()=>{E.rot=(E.rot+3)%4;edDraw();setRatio(E.rk)};
 $("edR").onclick=()=>{E.rot=(E.rot+1)%4;edDraw();setRatio(E.rk)};
 $("edReset").onclick=()=>{E.rot=0;edDraw();setRatio("free")};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-$("edStage").addEventListener("pointerdown",e=>{if(!E.bmp)return;const r=$("edC").getBoundingClientRect(),W=r.width,H=r.height,px=e.clientX-r.left,py=e.clientY-r.top;
+/* 보기 화면: 두 손가락 확대, 끌어서 이동, 두 번 톡 */
+function zClamp(){const c=$("edC"),w=c.offsetWidth,h=c.offsetHeight,st=$("edStage"),mx=Math.max(0,(E.z*w-st.clientWidth)/2),my=Math.max(0,(E.z*h-st.clientHeight)/2);E.tx=clamp(E.tx,-mx,mx);E.ty=clamp(E.ty,-my,my)}
+function cctr(){const st=$("edStage").getBoundingClientRect();return[st.left+st.width/2,st.top+st.height/2]}
+function viewDown(e){E.pts.set(e.pointerId,[e.clientX,e.clientY]);$("edStage").setPointerCapture(e.pointerId);
+  if(E.pts.size===2){const[a,b]=[...E.pts.values()];E.g={k:"pinch",d0:Math.hypot(a[0]-b[0],a[1]-b[1]),m0:[(a[0]+b[0])/2,(a[1]+b[1])/2],z0:E.z,tx0:E.tx,ty0:E.ty}}
+  else if(E.pts.size===1){const now=Date.now();if(now-E.tap<300){const[cx,cy]=cctr();if(E.z>1){E.z=1;E.tx=E.ty=0}else{const qx=(e.clientX-cx-E.tx)/E.z,qy=(e.clientY-cy-E.ty)/E.z;E.z=2.5;E.tx=e.clientX-cx-E.z*qx;E.ty=e.clientY-cy-E.z*qy;zClamp()}zApply();E.tap=0;E.g=null;return}
+    E.tap=now;E.g={k:"pan",p0:[e.clientX,e.clientY],tx0:E.tx,ty0:E.ty}}}
+function viewMove(e){if(!E.pts.has(e.pointerId))return;E.pts.set(e.pointerId,[e.clientX,e.clientY]);const g=E.g;if(!g)return;
+  if(g.k==="pinch"&&E.pts.size>=2){const[a,b]=[...E.pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],[cx,cy]=cctr();
+    const z=clamp(g.z0*d/g.d0,1,5),qx=(g.m0[0]-cx-g.tx0)/g.z0,qy=(g.m0[1]-cy-g.ty0)/g.z0;E.z=z;E.tx=m[0]-cx-z*qx;E.ty=m[1]-cy-z*qy;zClamp();zApply()}
+  else if(g.k==="pan"&&E.z>1){E.tx=g.tx0+e.clientX-g.p0[0];E.ty=g.ty0+e.clientY-g.p0[1];zClamp();zApply()}}
+function viewUp(e){E.pts.delete(e.pointerId);if(E.pts.size===1){const[p]=[...E.pts.values()];E.g={k:"pan",p0:p,tx0:E.tx,ty0:E.ty}}else if(!E.pts.size)E.g=null;if(E.z<1.05&&E.z!==1&&!E.pts.size)zoomReset()}
+/* 자르기 화면: 모서리·변 끌기, 틀 옮기기 */
+$("edStage").addEventListener("pointerdown",e=>{if(!E.bmp)return;e.preventDefault();if(!E.mode)return viewDown(e);
+  const r=$("edC").getBoundingClientRect(),W=r.width,H=r.height,px=e.clientX-r.left,py=e.clientY-r.top;
   const B=[E.b[0]*W,E.b[1]*H,E.b[2]*W,E.b[3]*H],R=B[0]+B[2],Bt=B[1]+B[3];
   const cs={tl:[B[0],B[1]],tr:[R,B[1]],bl:[B[0],Bt],br:[R,Bt]};let m=null,best=44;
   for(const k in cs){const d=Math.hypot(px-cs[k][0],py-cs[k][1]);if(d<best){best=d;m=k}}
   const inY=py>B[1]-20&&py<Bt+20,inX=px>B[0]-20&&px<R+20;
   if(!m&&E.ar==null){if(inY&&Math.abs(px-B[0])<24)m="l";else if(inY&&Math.abs(px-R)<24)m="r";else if(inX&&Math.abs(py-B[1])<24)m="t";else if(inX&&Math.abs(py-Bt)<24)m="b"}
   if(!m&&px>B[0]&&px<R&&py>B[1]&&py<Bt)m="m";
-  if(!m)return;e.preventDefault();E.d={m,x0:px,y0:py,B,W,H};$("edStage").setPointerCapture(e.pointerId)});
-$("edStage").addEventListener("pointermove",e=>{const d=E.d;if(!d)return;e.preventDefault();const r=$("edC").getBoundingClientRect(),W=d.W,H=d.H;
+  if(!m)return;E.d={m,x0:px,y0:py,B,W,H};$("edStage").setPointerCapture(e.pointerId)});
+$("edStage").addEventListener("pointermove",e=>{if(!E.mode)return viewMove(e);const d=E.d;if(!d)return;e.preventDefault();const r=$("edC").getBoundingClientRect(),W=d.W,H=d.H;
   const px=clamp(e.clientX-r.left,0,W),py=clamp(e.clientY-r.top,0,H),B=d.B,MIN=40;let[x,y,w,h]=B;const R=B[0]+B[2],Bt=B[1]+B[3];
   if(d.m==="m"){x=clamp(B[0]+(e.clientX-r.left-d.x0),0,W-w);y=clamp(B[1]+(e.clientY-r.top-d.y0),0,H-h)}
   else if(d.m.length===2){const L=d.m[1]==="l",T=d.m[0]==="t",ax=L?R:B[0],ay=T?Bt:B[1];
@@ -281,10 +326,10 @@ $("edStage").addEventListener("pointermove",e=>{const d=E.d;if(!d)return;e.preve
   else if(d.m==="l"){x=clamp(px,0,R-MIN);w=R-x}else if(d.m==="r"){w=clamp(px-B[0],MIN,W-B[0])}
   else if(d.m==="t"){y=clamp(py,0,Bt-MIN);h=Bt-y}else if(d.m==="b"){h=clamp(py-B[1],MIN,H-B[1])}
   E.b=[x/W,y/H,w/W,h/H];edBoxPos()});
-const edUp=()=>{E.d=null};$("edStage").addEventListener("pointerup",edUp);$("edStage").addEventListener("pointercancel",edUp);
+const edUp=e=>{E.d=null;if(!E.mode)viewUp(e)};$("edStage").addEventListener("pointerup",edUp);$("edStage").addEventListener("pointercancel",edUp);
 $("edX").onclick=()=>{$("edS").classList.remove("on");E.bmp=null;ovPop()};
 window.addEventListener("resize",()=>{if($("edS").classList.contains("on"))edDraw()});
-$("edOk").onclick=async()=>{const it=E.it;if(!it)return;const full=E.b[0]<0.002&&E.b[1]<0.002&&E.b[2]>0.996&&E.b[3]>0.996;E.crop=full?null:E.b.slice();
+$("edOk").onclick=async()=>{const it=E.it;if(!it)return;if(E.mode)return;
   if(!E.rot&&!E.crop){$("edS").classList.remove("on");ovPop();return toast("바뀐 게 없어 그대로 두었어요","ok")}
   const[RW,RH]=rdim(),cr=E.crop||[0,0,1,1];const k=Math.min(1,2600/Math.max(cr[2]*RW,cr[3]*RH));
   const t=document.createElement("canvas");t.width=Math.round(RW*k);t.height=Math.round(RH*k);drawRot(t.getContext("2d"),k);
